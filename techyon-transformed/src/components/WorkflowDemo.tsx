@@ -112,26 +112,28 @@ export function WorkflowDemo({ type }: WorkflowDemoProps) {
   }, [isRunning, currentStep, steps.length]);
 
   return (
-    <Card className="w-full max-w-2xl">
+    <Card className="w-full max-w-2xl animate-reveal animate-morph">
       <CardContent className="p-6">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-semibold">{config.title}</h3>
-          <div className="flex gap-2">
+        <div className="flex items-center justify-between mb-6 animate-slide-up">
+          <h3 className="text-lg font-semibold animate-typing">{config.title}</h3>
+          <div className="flex gap-2 animate-fade-in animate-stagger-delay-1">
             <Button 
               variant="outline" 
               size="sm" 
               onClick={startDemo}
               disabled={isRunning}
+              className="group animate-button-press animate-magnetic hover:animate-glow"
             >
-              <TechyonIcons.Play className="w-3 h-3 mr-1" />
+              <TechyonIcons.Play className={`w-3 h-3 mr-1 transition-transform group-hover:scale-110 ${isRunning ? 'animate-loading-pulse' : ''}`} />
               {isRunning ? 'Running...' : 'Start Demo'}
             </Button>
             <Button 
               variant="outline" 
               size="sm" 
               onClick={resetDemo}
+              className="group animate-button-press animate-magnetic hover:animate-glow"
             >
-              <TechyonIcons.Restart className="w-3 h-3" />
+              <TechyonIcons.Restart className="w-3 h-3 group-hover:rotate-12 transition-transform" />
             </Button>
           </div>
         </div>
@@ -142,61 +144,71 @@ export function WorkflowDemo({ type }: WorkflowDemoProps) {
             return (
               <div 
                 key={step.id} 
-                className={`flex items-center space-x-4 p-3 rounded-lg transition-all duration-300 ${
+                className={`flex items-center space-x-4 p-3 rounded-lg transition-all duration-500 animate-slide-up ${
                   step.status === 'running' 
-                    ? 'bg-primary/10 border border-primary/20' 
+                    ? 'bg-primary/10 border border-primary/20 animate-glow animate-loading-pulse' 
                     : step.status === 'complete' 
-                    ? 'bg-green-50 border border-green-200' 
-                    : 'bg-muted/30'
+                    ? 'bg-green-50 border border-green-200 animate-success-bounce' 
+                    : 'bg-muted/30 hover:bg-muted/50'
                 }`}
+                style={{ animationDelay: `${index * 0.1}s` }}
               >
-                <div className={`flex items-center justify-center w-8 h-8 rounded-full ${
+                <div className={`flex items-center justify-center w-8 h-8 rounded-full transition-all duration-300 ${
                   step.status === 'running' 
-                    ? 'bg-primary text-primary-foreground animate-pulse' 
+                    ? 'bg-primary text-primary-foreground animate-loading-pulse animate-glow' 
                     : step.status === 'complete' 
-                    ? 'bg-green-500 text-white' 
-                    : 'bg-muted text-muted-foreground'
+                    ? 'bg-green-500 text-white animate-success-bounce' 
+                    : 'bg-muted text-muted-foreground hover:scale-110'
                 }`}>
                   {step.status === 'complete' ? (
-                    <TechyonIcons.Success className="w-4 h-4" />
+                    <TechyonIcons.Success className="w-4 h-4 animate-elastic" />
                   ) : step.status === 'running' ? (
-                    <TechyonIcons.ProcessFlow className="w-4 h-4 animate-spin" />
+                    <TechyonIcons.ProcessFlow className="w-4 h-4 animate-spin animate-glow" />
                   ) : (
-                    <IconComponent className="w-4 h-4" />
+                    <IconComponent className="w-4 h-4 hover:animate-bounce transition-transform" />
                   )}
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <h4 className="font-medium text-sm">{step.title}</h4>
+                    <h4 className={`font-medium text-sm transition-colors ${
+                      step.status === 'running' ? 'text-primary animate-text-shimmer' :
+                      step.status === 'complete' ? 'text-green-700' : ''
+                    }`}>{step.title}</h4>
                     {step.status === 'running' && (
-                      <Badge variant="secondary" className="text-xs">Processing</Badge>
+                      <Badge variant="secondary" className="text-xs animate-loading-pulse animate-sparkle">Processing</Badge>
                     )}
                     {step.status === 'complete' && (
-                      <Badge variant="secondary" className="text-xs bg-green-100 text-green-800">Complete</Badge>
+                      <Badge variant="secondary" className="text-xs bg-green-100 text-green-800 animate-success-bounce animate-sparkle">Complete</Badge>
                     )}
                   </div>
-                  <p className="text-xs text-muted-foreground">{step.description}</p>
+                  <p className={`text-xs text-muted-foreground transition-opacity ${
+                    step.status === 'running' ? 'animate-loading-pulse' : ''
+                  }`}>{step.description}</p>
                 </div>
               </div>
             );
           })}
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-2 animate-slide-up animate-stagger-delay-2">
           <div className="flex justify-between text-sm">
             <span className="text-muted-foreground">Overall Progress</span>
-            <span className="font-medium">{Math.round(progress)}%</span>
+            <span className={`font-medium transition-all duration-300 ${
+              isRunning ? 'animate-metric-counter text-primary' : ''
+            }`}>{Math.round(progress)}%</span>
           </div>
-          <Progress value={progress} className="h-2" />
+          <Progress value={progress} className={`h-2 transition-all duration-500 ${
+            isRunning ? 'animate-progress-fill' : ''
+          }`} />
         </div>
 
         {!isRunning && progress === 100 && (
-          <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+          <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg animate-reveal animate-success-bounce animate-glow animate-sparkle">
             <div className="flex items-center text-green-800">
-              <TechyonIcons.Success className="w-4 h-4 mr-2" />
-              <span className="text-sm font-medium">Automation Complete!</span>
+              <TechyonIcons.Success className="w-4 h-4 mr-2 animate-elastic animate-wave" />
+              <span className="text-sm font-medium animate-typing">Automation Complete!</span>
             </div>
-            <p className="text-xs text-green-600 mt-1">
+            <p className="text-xs text-green-600 mt-1 animate-fade-in animate-stagger-delay-1">
               Process completed successfully with 99.2% accuracy
             </p>
           </div>
